@@ -1,0 +1,9 @@
+data/*.csv
+data/*.parquet
+outputs/models/*.pkl
+outputs/models/*.json
+mlruns/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
