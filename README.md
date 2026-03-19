@@ -4,7 +4,7 @@ Scalable analytics pipeline for GPU cluster trace data — anomaly detection, wo
 
 ## Dataset
 
-[Alibaba GPU Trace v2025](https://github.com/alibaba/clusterdata/tree/master/cluster-trace-gpu-v2025) — 23K+ inference instances across 156 services from production GPU-disaggregated DLRM serving clusters.
+[Alibaba GPU Trace v2020](https://github.com/alibaba/clusterdata/tree/master/cluster-trace-gpu-v2020) — 1M+ GPU cluster job traces across 6,500+ GPUs on ~1,800 machines from Alibaba PAI production ML platform, spanning 2 months of AI/ML training and inference workloads.
 
 
 ## Project Structure
