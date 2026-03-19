@@ -1,4 +1,5 @@
 data/*.csv
+data/*.header
 data/*.parquet
 outputs/models/*.pkl
 outputs/models/*.json
