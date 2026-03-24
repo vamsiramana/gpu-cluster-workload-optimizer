@@ -1,46 +1,151 @@
+spark:
+  app_name: "GPU-Cluster-Analytics"
+  master: "local[*]"
+  driver_memory: "10g"
+  shuffle_partitions: 8
+
 data:
-  raw_path: "data/disaggregated_DLRM_trace.csv"
-  processed_path: "data/processed_traces.parquet"
+  raw_dir: "data"
+  tables:
+    job: "pai_job_table.csv"
+    task: "pai_task_table.csv"
+    instance: "pai_instance_table.csv"
+    sensor: "pai_sensor_table.csv"
+    machine: "pai_machine_spec.csv"
+  output_dir: "outputs/data"
+  parquet: "outputs/data/job_features.parquet"
+  sample_csv: "outputs/data/job_features_sample.csv"
 
 features:
-  numerical:
-    - cpu_request
-    - cpu_limit
-    - gpu_request
-    - gpu_limit
-    - rdma_request
-    - rdma_limit
-  categorical:
-    - app_name
-    - instance_type
+  submission:
+    - total_plan_cpu
+    - total_plan_mem
+    - total_plan_gpu
+    - max_task_cpu
+    - max_task_gpu
+    - max_task_mem
+    - total_instances_requested
+    - num_tasks
+    - num_task_roles
+    - has_ps
+    - is_distributed
+    - gpu_type_V100
+    - gpu_type_P100
+    - gpu_type_T4
+    - gpu_type_MISC
+    - submit_hour
+    - submit_day_of_week
+    - is_high_gpu
+
+  runtime:
+    - avg_cpu_usage
+    - max_cpu_usage
+    - std_cpu_usage
+    - avg_gpu_util
+    - max_gpu_util
+    - std_gpu_util
+    - avg_mem_usage
+    - max_mem_usage
+    - avg_gpu_mem
+    - max_gpu_mem
+    - cpu_utilization_ratio
+    - gpu_utilization_ratio
+    - mem_utilization_ratio
+    - gpu_mem_pressure
+    - avg_read_io
+    - avg_write_io
+    - num_workers_observed
+    - num_instances_actual
+    - num_machines_used
+    - instance_fulfillment_ratio
+    - cpu_gap
+    - gpu_gap
+
+  anomaly:
+    - avg_cpu_usage
+    - max_cpu_usage
+    - std_cpu_usage
+    - avg_gpu_util
+    - max_gpu_util
+    - std_gpu_util
+    - avg_mem_usage
+    - max_mem_usage
+    - avg_gpu_mem
+    - max_gpu_mem
+    - cpu_utilization_ratio
+    - gpu_utilization_ratio
+    - mem_utilization_ratio
+    - gpu_mem_pressure
+    - avg_read_io
+    - avg_write_io
+
+  clustering:
+    columns:
+      - avg_mem_usage
+      - max_mem_usage
+      - avg_gpu_mem
+      - max_gpu_mem
+      - total_plan_mem
+      - job_duration_sec
+      - avg_cpu_usage
+      - avg_gpu_util
+      - total_plan_cpu
+      - total_plan_gpu
+      - total_instances_requested
+      - avg_read_io
+      - avg_write_io
+    log_transform:
+      - job_duration_sec
+      - total_plan_cpu
+      - total_plan_gpu
+      - total_plan_mem
+      - avg_read_io
+      - avg_write_io
+
+  gpu_types:
+    - V100
+    - P100
+    - T4
+    - MISC
 
 clustering:
   kmeans:
-    n_clusters: [3, 4, 5, 6, 7, 8]
+    k_range: [2, 3, 4, 5, 6, 7, 8, 9, 10]
+    n_init: 20
+    max_iter: 500
     random_state: 42
-    max_iter: 300
   isolation_forest:
     contamination: 0.05
     n_estimators: 200
     random_state: 42
 
 classification:
+  n_trials: 20                          
   xgboost:
-    n_estimators: 300
-    max_depth: 6
-    learning_rate: 0.1
-    subsample: 0.8
-    colsample_bytree: 0.8
+    search_space:
+      n_estimators: [100, 500]          
+      max_depth: [4, 12]               
+      learning_rate: [0.01, 0.3]       
+      subsample: [0.6, 1.0]           
+      colsample_bytree: [0.6, 1.0]    
+      min_child_weight: [1, 10]        
   random_forest:
-    n_estimators: 300
-    max_depth: 10
-    min_samples_split: 5
+    search_space:
+      n_estimators: [100, 500]          
+      max_depth: [8, 30]              
+      min_samples_split: [2, 20]       
+      min_samples_leaf: [1, 10]        
 
 evaluation:
   test_size: 0.2
   cv_folds: 5
   random_state: 42
+  sample_size_silhouette: 10000
 
 mlflow:
   experiment_name: "gpu-cluster-failure-prediction"
   tracking_uri: "mlruns"
+
+plots:
+  output_dir: "outputs/plots"
+  dpi: 150
