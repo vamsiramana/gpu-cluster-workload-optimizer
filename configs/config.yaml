@@ -30,6 +30,7 @@ features:
     - has_ps
     - is_distributed
     - gpu_type_V100
+    - gpu_type_V100M32
     - gpu_type_P100
     - gpu_type_T4
     - gpu_type_MISC
@@ -104,6 +105,7 @@ features:
 
   gpu_types:
     - V100
+    - V100M32
     - P100
     - T4
     - MISC
