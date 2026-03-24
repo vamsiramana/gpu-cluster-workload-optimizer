@@ -1,0 +1,315 @@
+
+<style>
+:root { --sel: none; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+.wrap { padding: 16px; font-family: var(--font-sans); }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.leg { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-secondary); }
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+.tables-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.tbl { border: 1px solid var(--color-border-secondary); border-radius: 10px; overflow: hidden; cursor: pointer; transition: box-shadow .15s, border-color .15s; }
+.tbl:hover { border-color: var(--color-border-primary); box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.tbl.active { border-color: var(--color-text-info); box-shadow: 0 0 0 2px rgba(56,130,221,.2); }
+.tbl-head { padding: 8px 12px; font-size: 13px; font-weight: 500; color: var(--color-text-primary); display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--color-border-tertiary); }
+.tbl-icon { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.tbl-body { padding: 6px 0; }
+.row { padding: 4px 12px; font-size: 12px; display: flex; align-items: center; gap: 6px; color: var(--color-text-secondary); transition: background .1s; }
+.row:hover { background: var(--color-background-secondary); }
+.row.pk { color: var(--color-text-primary); font-weight: 500; }
+.row.fk { color: var(--color-text-info); }
+.badge { font-size: 10px; padding: 1px 5px; border-radius: 4px; font-weight: 500; flex-shrink: 0; }
+.badge.pk { background: #C0DD97; color: #3B6D11; }
+.badge.fk { background: #B5D4F4; color: #0C447C; }
+.badge.m  { background: #E1F5EE; color: #0F6E56; }
+@media (prefers-color-scheme: dark) {
+  .badge.pk { background: #27500A; color: #C0DD97; }
+  .badge.fk { background: #0C447C; color: #B5D4F4; }
+  .badge.m  { background: #085041; color: #9FE1CB; }
+}
+.divider { height: 1px; background: var(--color-border-tertiary); margin: 4px 12px; }
+.detail-panel { margin-top: 14px; border: 1px solid var(--color-border-secondary); border-radius: 10px; padding: 14px 16px; display: none; }
+.detail-panel.show { display: block; }
+.det-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 8px; }
+.det-desc { font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; margin-bottom: 10px; }
+.det-fields { display: flex; flex-direction: column; gap: 4px; }
+.det-row { display: grid; grid-template-columns: 140px 1fr; font-size: 12px; gap: 8px; padding: 5px 8px; border-radius: 6px; }
+.det-row:nth-child(odd) { background: var(--color-background-secondary); }
+.det-col { font-weight: 500; color: var(--color-text-primary); }
+.det-val { color: var(--color-text-secondary); line-height: 1.5; }
+.rel-section { margin-top: 12px; }
+.rel-title { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .04em; }
+.rel-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.rel-chip { font-size: 11px; padding: 3px 8px; border-radius: 20px; border: 1px solid var(--color-border-secondary); color: var(--color-text-secondary); cursor: pointer; transition: border-color .1s, color .1s; }
+.rel-chip:hover { border-color: var(--color-text-info); color: var(--color-text-info); }
+.arch-note { margin-top: 14px; background: var(--color-background-secondary); border-radius: 8px; padding: 10px 14px; font-size: 12px; color: var(--color-text-secondary); line-height: 1.6; }
+.arch-hierarchy { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.arch-box { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 500; }
+.arch-arr { color: var(--color-text-tertiary); font-size: 16px; }
+</style>
+<div class="wrap">
+
+<div class="legend">
+  <div class="leg"><div class="dot" style="background:#639922"></div>Workload tables (job/task/instance)</div>
+  <div class="leg"><div class="dot" style="background:#1D9E75"></div>Metadata tables</div>
+  <div class="leg"><div class="dot" style="background:#185FA5"></div>Metrics tables</div>
+</div>
+
+<div class="arch-note">
+  <div class="arch-hierarchy">
+    <div class="arch-box" style="background:#EAF3DE;color:#3B6D11">Job</div>
+    <span class="arch-arr">→ 1:N →</span>
+    <div class="arch-box" style="background:#E1F5EE;color:#0F6E56">Task</div>
+    <span class="arch-arr">→ 1:N →</span>
+    <div class="arch-box" style="background:#E6F1FB;color:#185FA5">Instance</div>
+    <span class="arch-arr">↔ joins ↔</span>
+    <div class="arch-box" style="background:#FAEEDA;color:#854F0B">Machine</div>
+  </div>
+  <span>Click any table below to explore its columns and relationships.</span>
+</div>
+
+<div class="tables-grid" style="margin-top:12px">
+
+  <div class="tbl" id="t-job" onclick="selectTable('job')">
+    <div class="tbl-head"><div class="tbl-icon" style="background:#639922"></div>pai_job_table</div>
+    <div class="tbl-body">
+      <div class="row pk"><span class="badge pk">PK</span>job_name</div>
+      <div class="row">user</div>
+      <div class="row">inst_id</div>
+      <div class="row">status</div>
+      <div class="row">start_time</div>
+      <div class="row">end_time</div>
+    </div>
+  </div>
+
+  <div class="tbl" id="t-task" onclick="selectTable('task')">
+    <div class="tbl-head"><div class="tbl-icon" style="background:#639922"></div>pai_task_table</div>
+    <div class="tbl-body">
+      <div class="row pk"><span class="badge pk">PK</span>task_name</div>
+      <div class="row fk"><span class="badge fk">FK</span>job_name</div>
+      <div class="row">task_type</div>
+      <div class="row">status</div>
+      <div class="row">plan_gpu</div>
+      <div class="row">plan_cpu</div>
+      <div class="row">plan_mem</div>
+      <div class="row">gpu_type</div>
+      <div class="row">inst_num</div>
+      <div class="row">start_time</div>
+      <div class="row">end_time</div>
+    </div>
+  </div>
+
+  <div class="tbl" id="t-inst" onclick="selectTable('inst')">
+    <div class="tbl-head"><div class="tbl-icon" style="background:#639922"></div>pai_instance_table</div>
+    <div class="tbl-body">
+      <div class="row pk"><span class="badge pk">PK</span>inst_name</div>
+      <div class="row fk"><span class="badge fk">FK</span>job_name</div>
+      <div class="row fk"><span class="badge fk">FK</span>task_name</div>
+      <div class="row fk"><span class="badge fk">FK</span>machine</div>
+      <div class="row">inst_id</div>
+      <div class="row">worker_name</div>
+      <div class="row">status</div>
+      <div class="row">start_time</div>
+      <div class="row">end_time</div>
+      <div class="row">gpu_type_spec</div>
+      <div class="row">group</div>
+      <div class="row">workload</div>
+    </div>
+  </div>
+
+  <div class="tbl" id="t-sensor" onclick="selectTable('sensor')">
+    <div class="tbl-head"><div class="tbl-icon" style="background:#1D9E75"></div>pai_sensor_table</div>
+    <div class="tbl-body">
+      <div class="row fk"><span class="badge fk">FK</span>inst_id</div>
+      <div class="row fk"><span class="badge fk">FK</span>worker_name</div>
+      <div class="row fk"><span class="badge fk">FK</span>machine</div>
+      <div class="row fk"><span class="badge fk">FK</span>gpu_name</div>
+      <div class="row m"><span class="badge m">M</span>cpu_usage</div>
+      <div class="row m"><span class="badge m">M</span>gpu_usage</div>
+      <div class="row m"><span class="badge m">M</span>mem_usage</div>
+    </div>
+  </div>
+
+  <div class="tbl" id="t-mspec" onclick="selectTable('mspec')">
+    <div class="tbl-head"><div class="tbl-icon" style="background:#1D9E75"></div>pai_machine_spec</div>
+    <div class="tbl-body">
+      <div class="row pk"><span class="badge pk">PK</span>machine</div>
+      <div class="row">gpu_type</div>
+      <div class="row">gpu_num</div>
+      <div class="row">cpu_num</div>
+      <div class="row">mem_size</div>
+      <div class="row">machine_type</div>
+    </div>
+  </div>
+
+  <div class="tbl" id="t-mmet" onclick="selectTable('mmet')">
+    <div class="tbl-head"><div class="tbl-icon" style="background:#185FA5"></div>pai_machine_metric</div>
+    <div class="tbl-body">
+      <div class="row fk"><span class="badge fk">FK</span>worker_name</div>
+      <div class="row fk"><span class="badge fk">FK</span>machine</div>
+      <div class="row m"><span class="badge m">M</span>machine_cpu_iowait</div>
+      <div class="row m"><span class="badge m">M</span>machine_cpu_kernel</div>
+      <div class="row m"><span class="badge m">M</span>machine_cpu_usr</div>
+      <div class="row m"><span class="badge m">M</span>machine_load</div>
+      <div class="row m"><span class="badge m">M</span>machine_mem</div>
+      <div class="row m"><span class="badge m">M</span>machine_gpu_usage</div>
+      <div class="row m"><span class="badge m">M</span>machine_net_recv_rate</div>
+      <div class="row m"><span class="badge m">M</span>machine_net_send_rate</div>
+    </div>
+  </div>
+
+  <div class="tbl" id="t-grp" onclick="selectTable('grp')" style="grid-column: span 1">
+    <div class="tbl-head"><div class="tbl-icon" style="background:#D85A30"></div>pai_group_tag_table</div>
+    <div class="tbl-body">
+      <div class="row fk"><span class="badge fk">FK</span>inst_name</div>
+      <div class="row">group</div>
+      <div class="row">workload</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="detail-panel" id="detail-panel">
+  <div class="det-title" id="det-title"></div>
+  <div class="det-desc" id="det-desc"></div>
+  <div class="det-fields" id="det-fields"></div>
+  <div class="rel-section">
+    <div class="rel-title">Joins with</div>
+    <div class="rel-list" id="rel-list"></div>
+  </div>
+</div>
+
+</div>
+<script>
+const tables = {
+  job: {
+    label: 'pai_job_table',
+    desc: 'Top-level record of every ML job submitted by a user on PAI. A job is the unit of work — it decomposes into one or more tasks. Each job_name is unique and used as the primary join key throughout the schema.',
+    fields: [
+      ['job_name (PK)', 'Unique identifier for the job; the main FK used across all tables.'],
+      ['user', 'Anonymised identifier for the submitting user/team.'],
+      ['inst_id', 'Treat as equivalent to job_id — each job maps to one inst_id (also in pai_instance_table).'],
+      ['status', 'Terminal state: Terminated, Failed, Waiting, etc.'],
+      ['start_time / end_time', 'Unix timestamps for when the job was admitted and completed.'],
+    ],
+    joins: ['task', 'inst'],
+  },
+  task: {
+    label: 'pai_task_table',
+    desc: 'Each job contains 1–N tasks with different computational roles — e.g. a distributed training job has a "ps" (parameter server) task and a "worker" task. All instances within a task share identical resource allocations.',
+    fields: [
+      ['task_name (PK)', 'Unique task identifier (typically job_name + role suffix).'],
+      ['job_name (FK)', 'Parent job — joins to pai_job_table.'],
+      ['task_type', 'Role of this task: ps (parameter server), worker, evaluator, etc.'],
+      ['status', 'Terminal state of the task.'],
+      ['plan_gpu', 'Requested GPU fraction per instance (0–1 for shared GPU, integer for exclusive).'],
+      ['plan_cpu', 'Requested CPU in % (e.g., 600.0 = 6 vCPU cores).'],
+      ['plan_mem', 'Requested memory in MB.'],
+      ['gpu_type', 'GPU family required: T4, P100, V100, V100M32, or MISC (older gen).'],
+      ['inst_num', 'Number of instances this task spawns (all gang-scheduled).'],
+      ['start_time / end_time', 'Timestamps for the task lifecycle.'],
+    ],
+    joins: ['job', 'inst'],
+  },
+  inst: {
+    label: 'pai_instance_table',
+    desc: 'The finest workload granularity: each instance is one Docker container placed on one machine. A task with inst_num=10 produces 10 rows here. This is the bridge table linking workload hierarchy to physical machines.',
+    fields: [
+      ['inst_name (PK)', 'Unique container identifier.'],
+      ['job_name (FK)', 'Parent job.'],
+      ['task_name (FK)', 'Parent task.'],
+      ['machine (FK)', 'Physical host — joins to pai_machine_spec and pai_machine_metric.'],
+      ['worker_name', 'More granular ID used to join with pai_sensor_table and pai_machine_metric.'],
+      ['inst_id', 'Equivalent to job_id (one per job); same value as in pai_job_table.'],
+      ['status', 'Terminal state of the instance.'],
+      ['start_time / end_time', 'Timestamps for container lifecycle.'],
+      ['gpu_type_spec', 'If empty, any GPU type is acceptable; otherwise restricts to specific gpu_type.'],
+      ['group', 'Semantic tag grouping instances with similar input configs (for recurrence analysis).'],
+      ['workload', 'Labelled DL workload for ~9% of instances: graphlearn, ctr, bert, etc.'],
+    ],
+    joins: ['job', 'task', 'sensor', 'mspec', 'mmet', 'grp'],
+  },
+  sensor: {
+    label: 'pai_sensor_table',
+    desc: 'Per-instance runtime utilisation metrics sampled at regular intervals during the instance\'s lifetime. Indexed by worker_name (not inst_name). Provides the raw signals for GPU/CPU/memory usage at the container level.',
+    fields: [
+      ['inst_id (FK)', 'Equivalent to job_id; links back to pai_job_table.'],
+      ['worker_name (FK)', 'Joins to pai_instance_table.worker_name and pai_machine_metric.worker_name.'],
+      ['machine (FK)', 'Physical machine hosting the instance.'],
+      ['gpu_name (FK)', 'Specific GPU device on the machine (not the gpu_type family).'],
+      ['cpu_usage', 'CPU cores used as percentage (e.g. 600.0 = 6 vCPU).'],
+      ['gpu_usage', 'GPU utilisation percentage for this instance.'],
+      ['mem_usage', 'Memory consumed by the container.'],
+    ],
+    joins: ['inst', 'mspec', 'mmet'],
+  },
+  mspec: {
+    label: 'pai_machine_spec',
+    desc: 'Static hardware specification of each machine in the cluster (~1,800 machines). Describes the GPU type and count, CPU count, and memory capacity. Used to understand machine heterogeneity.',
+    fields: [
+      ['machine (PK)', 'Unique machine identifier — the join key from pai_instance_table.machine.'],
+      ['gpu_type', 'GPU family installed on this machine (T4, P100, V100, V100M32, MISC).'],
+      ['gpu_num', 'Total number of GPUs in the machine.'],
+      ['cpu_num', 'Total number of vCPU cores.'],
+      ['mem_size', 'Total RAM in MB.'],
+      ['machine_type', 'Cluster tier or hardware generation tag.'],
+    ],
+    joins: ['inst', 'sensor', 'mmet'],
+  },
+  mmet: {
+    label: 'pai_machine_metric',
+    desc: 'Machine-level aggregate metrics averaged over each instance\'s lifetime (indexed by worker_name). Captures host-level signals like CPU iowait, load average, and GPU utilisation — complementary to per-container sensor data.',
+    fields: [
+      ['worker_name (FK)', 'Instance identifier — joins to pai_instance_table.worker_name.'],
+      ['machine (FK)', 'Physical host — joins to pai_machine_spec.'],
+      ['machine_cpu_iowait', 'Fraction of CPU cycles waiting on I/O — indicates storage bottlenecks.'],
+      ['machine_cpu_kernel', 'CPU time in kernel mode.'],
+      ['machine_cpu_usr', 'CPU time in user mode.'],
+      ['machine_load', 'Overall machine load average.'],
+      ['machine_mem', 'Machine-level memory utilisation.'],
+      ['machine_gpu_usage', 'Aggregate GPU utilisation for all containers on this machine.'],
+      ['machine_net_recv/send_rate', 'Network bandwidth received/transmitted.'],
+    ],
+    joins: ['inst', 'sensor', 'mspec'],
+  },
+  grp: {
+    label: 'pai_group_tag_table',
+    desc: 'Semantic annotation table linking instances to their "group" tag and labelled workload type. Groups identify recurring jobs that run the same DL task repeatedly — key for predicting resource demand and analysing recurrence patterns.',
+    fields: [
+      ['inst_name (FK)', 'Links to pai_instance_table.inst_name.'],
+      ['group', 'Semantic group tag shared by instances with identical entry scripts/data sources.'],
+      ['workload', 'Labelled DL workload type (graphlearn, ctr, bert, etc.) for ~9% of instances.'],
+    ],
+    joins: ['inst'],
+  },
+};
+
+const tableLabels = {
+  job: 'pai_job_table', task: 'pai_task_table', inst: 'pai_instance_table',
+  sensor: 'pai_sensor_table', mspec: 'pai_machine_spec', mmet: 'pai_machine_metric', grp: 'pai_group_tag_table',
+};
+
+let current = null;
+
+function selectTable(id) {
+  if (current) {
+    document.getElementById('t-'+current).classList.remove('active');
+  }
+  if (current === id) { current = null; document.getElementById('detail-panel').classList.remove('show'); return; }
+  current = id;
+  document.getElementById('t-'+id).classList.add('active');
+  const t = tables[id];
+  document.getElementById('det-title').textContent = t.label;
+  document.getElementById('det-desc').textContent = t.desc;
+  const fields = document.getElementById('det-fields');
+  fields.innerHTML = t.fields.map(([col, desc]) =>
+    `<div class="det-row"><div class="det-col">${col}</div><div class="det-val">${desc}</div></div>`
+  ).join('');
+  const rels = document.getElementById('rel-list');
+  rels.innerHTML = t.joins.map(j =>
+    `<div class="rel-chip" onclick="selectTable('${j}')">${tableLabels[j]}</div>`
+  ).join('');
+  document.getElementById('detail-panel').classList.add('show');
+  document.getElementById('detail-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+</script>
