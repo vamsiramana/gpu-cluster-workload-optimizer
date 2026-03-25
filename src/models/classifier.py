@@ -1,5 +1,6 @@
 """XGBoost and Random Forest classifiers with Optuna hyperparameter tuning."""
 
+import mlflow
 import optuna
 from xgboost import XGBClassifier
 from sklearn.ensemble import RandomForestClassifier
@@ -44,7 +45,11 @@ def train_random_forest(X_train, y_train, params: dict) -> RandomForestClassifie
 def cross_validate(model, X, y, cv: int = 5) -> dict:
     """Cross-validate a model and return AUC-ROC statistics."""
     scores = cross_val_score(model, X, y, cv=cv, scoring="roc_auc")
-    return {"mean_auc": scores.mean(), "std_auc": scores.std(), "scores": scores.tolist()}
+    return {
+        "mean_auc": scores.mean(),
+        "std_auc": scores.std(),
+        "scores": scores.tolist(),
+    }
 
 
 def _create_xgboost_objective(X_train, y_train, config: dict):
@@ -55,17 +60,32 @@ def _create_xgboost_objective(X_train, y_train, config: dict):
     def objective(trial):
         params = {
             "n_estimators": trial.suggest_int(
-                "n_estimators", search_space["n_estimators"][0], search_space["n_estimators"][1]),
+                "n_estimators",
+                search_space["n_estimators"][0],
+                search_space["n_estimators"][1],
+            ),
             "max_depth": trial.suggest_int(
-                "max_depth", search_space["max_depth"][0], search_space["max_depth"][1]),
+                "max_depth", search_space["max_depth"][0], search_space["max_depth"][1]
+            ),
             "learning_rate": trial.suggest_float(
-                "learning_rate", search_space["learning_rate"][0], search_space["learning_rate"][1], log=True),
+                "learning_rate",
+                search_space["learning_rate"][0],
+                search_space["learning_rate"][1],
+                log=True,
+            ),
             "subsample": trial.suggest_float(
-                "subsample", search_space["subsample"][0], search_space["subsample"][1]),
+                "subsample", search_space["subsample"][0], search_space["subsample"][1]
+            ),
             "colsample_bytree": trial.suggest_float(
-                "colsample_bytree", search_space["colsample_bytree"][0], search_space["colsample_bytree"][1]),
+                "colsample_bytree",
+                search_space["colsample_bytree"][0],
+                search_space["colsample_bytree"][1],
+            ),
             "min_child_weight": trial.suggest_int(
-                "min_child_weight", search_space["min_child_weight"][0], search_space["min_child_weight"][1]),
+                "min_child_weight",
+                search_space["min_child_weight"][0],
+                search_space["min_child_weight"][1],
+            ),
         }
 
         # Compute scale_pos_weight from class distribution
@@ -74,11 +94,21 @@ def _create_xgboost_objective(X_train, y_train, config: dict):
         params["scale_pos_weight"] = n_neg / max(n_pos, 1)
 
         model = XGBClassifier(
-            **params, eval_metric="logloss", random_state=42,
+            **params,
+            eval_metric="logloss",
+            random_state=42,
         )
         cv = StratifiedKFold(n_splits=cv_folds, shuffle=True, random_state=42)
         scores = cross_val_score(model, X_train, y_train, cv=cv, scoring="roc_auc")
-        return scores.mean()
+        cv_auc = scores.mean()
+        cv_std = scores.std()
+
+        with mlflow.start_run(nested=True, run_name=f"trial_{trial.number}"):
+            mlflow.log_params(params)
+            mlflow.log_metric("cv_mean_auc", cv_auc)
+            mlflow.log_metric("cv_std_auc", cv_std)
+
+        return cv_auc
 
     return objective
 
@@ -91,21 +121,43 @@ def _create_rf_objective(X_train, y_train, config: dict):
     def objective(trial):
         params = {
             "n_estimators": trial.suggest_int(
-                "n_estimators", search_space["n_estimators"][0], search_space["n_estimators"][1]),
+                "n_estimators",
+                search_space["n_estimators"][0],
+                search_space["n_estimators"][1],
+            ),
             "max_depth": trial.suggest_int(
-                "max_depth", search_space["max_depth"][0], search_space["max_depth"][1]),
+                "max_depth", search_space["max_depth"][0], search_space["max_depth"][1]
+            ),
             "min_samples_split": trial.suggest_int(
-                "min_samples_split", search_space["min_samples_split"][0], search_space["min_samples_split"][1]),
+                "min_samples_split",
+                search_space["min_samples_split"][0],
+                search_space["min_samples_split"][1],
+            ),
             "min_samples_leaf": trial.suggest_int(
-                "min_samples_leaf", search_space["min_samples_leaf"][0], search_space["min_samples_leaf"][1]),
+                "min_samples_leaf",
+                search_space["min_samples_leaf"][0],
+                search_space["min_samples_leaf"][1],
+            ),
         }
 
+        params["class_weight"] = "balanced"
+
         model = RandomForestClassifier(
-            **params, class_weight="balanced", random_state=42,
+            **params,
+            class_weight="balanced",
+            random_state=42,
         )
         cv = StratifiedKFold(n_splits=cv_folds, shuffle=True, random_state=42)
         scores = cross_val_score(model, X_train, y_train, cv=cv, scoring="roc_auc")
-        return scores.mean()
+        cv_auc = scores.mean()
+        cv_std = scores.std()
+
+        with mlflow.start_run(nested=True, run_name=f"trial_{trial.number}"):
+            mlflow.log_params(params)
+            mlflow.log_metric("cv_mean_auc", cv_auc)
+            mlflow.log_metric("cv_std_auc", cv_std)
+
+        return cv_auc
 
     return objective
 
