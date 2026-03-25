@@ -47,12 +47,12 @@ features:
     - std_gpu_util
     - avg_mem_usage
     - max_mem_usage
-    - avg_gpu_mem
-    - max_gpu_mem
+    - avg_gpu_mem_usage
+    - max_gpu_mem_usage
     - cpu_utilization_ratio
     - gpu_utilization_ratio
     - mem_utilization_ratio
-    - gpu_mem_pressure
+    - gpu_mem_usage_ratio
     - avg_read_io
     - avg_write_io
     - num_workers_observed
@@ -71,12 +71,12 @@ features:
     - std_gpu_util
     - avg_mem_usage
     - max_mem_usage
-    - avg_gpu_mem
-    - max_gpu_mem
+    - avg_gpu_mem_usage
+    - max_gpu_mem_usage
     - cpu_utilization_ratio
     - gpu_utilization_ratio
     - mem_utilization_ratio
-    - gpu_mem_pressure
+    - gpu_mem_usage_ratio
     - avg_read_io
     - avg_write_io
 
@@ -84,8 +84,8 @@ features:
     columns:
       - avg_mem_usage
       - max_mem_usage
-      - avg_gpu_mem
-      - max_gpu_mem
+      - avg_gpu_mem_usage
+      - max_gpu_mem_usage
       - total_plan_mem
       - job_duration_sec
       - avg_cpu_usage
