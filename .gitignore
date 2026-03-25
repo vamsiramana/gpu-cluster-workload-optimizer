@@ -3,6 +3,7 @@ data/*.header
 data/*.parquet
 outputs/models/*.pkl
 outputs/models/*.json
+outputs/data/*.parquet
 mlruns/
 __pycache__/
 *.pyc
