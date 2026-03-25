@@ -55,9 +55,9 @@ def _build_task_aggregates(task_df: DataFrame, gpu_types: list[str]) -> DataFram
     agg_exprs = [
         F.sum("plan_cpu").alias("total_plan_cpu"),
         F.sum("plan_mem").alias("total_plan_mem"),
-        F.sum("plan_gpu").alias("total_plan_gpu"),
+        F.sum(F.coalesce(F.col("plan_gpu"), F.lit(0.0))).alias("total_plan_gpu"),
         F.max("plan_cpu").alias("max_task_cpu"),
-        F.max("plan_gpu").alias("max_task_gpu"),
+        F.max(F.coalesce(F.col("plan_gpu"), F.lit(0.0))).alias("max_task_gpu"),
         F.max("plan_mem").alias("max_task_mem"),
         F.sum("inst_num").alias("total_instances_requested"),
         F.count("task_name").alias("num_tasks"),
