@@ -41,10 +41,10 @@ features:
   runtime:
     - avg_cpu_usage
     - max_cpu_usage
-    - std_cpu_usage
+    # - std_cpu_usage
     - avg_gpu_util
     - max_gpu_util
-    - std_gpu_util
+    # - std_gpu_util
     - avg_mem_usage
     - max_mem_usage
     - avg_gpu_mem_usage
@@ -65,10 +65,10 @@ features:
   anomaly:
     - avg_cpu_usage
     - max_cpu_usage
-    - std_cpu_usage
+    # - std_cpu_usage
     - avg_gpu_util
     - max_gpu_util
-    - std_gpu_util
+    # - std_gpu_util
     - avg_mem_usage
     - max_mem_usage
     - avg_gpu_mem_usage
@@ -99,10 +99,17 @@ features:
       - avg_read_io
       - avg_write_io
     log_transform:
+      - avg_mem_usage
+      - max_mem_usage
+      - avg_gpu_mem_usage
+      - max_gpu_mem_usage
+      - total_plan_mem
       - job_duration_sec
+      - avg_cpu_usage
+      - avg_gpu_util
       - total_plan_cpu
       - total_plan_gpu
-      - total_plan_mem
+      - total_instances_requested
       - avg_read_io
       - avg_write_io
 
