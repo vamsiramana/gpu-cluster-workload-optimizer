@@ -14,7 +14,7 @@ def get_builtin_importance(model, feature_names: list[str]) -> pd.DataFrame:
 
 
 def plot_feature_importance(
-    importance_df: pd.DataFrame, top_n: int = 15,
+    importance_df: pd.DataFrame, top_n: int = 19,
     save_path: str = None, dpi: int = 150,
 ):
     """Plot horizontal bar chart of top feature importances."""
@@ -32,7 +32,7 @@ def plot_feature_importance(
 
 def compare_feature_importance(
     models: dict, feature_names: list[str],
-    top_n: int = 15, save_path: str = None, dpi: int = 150,
+    top_n: int = 19, save_path: str = None, dpi: int = 150,
 ):
     """Side-by-side feature importance comparison across models.
 
