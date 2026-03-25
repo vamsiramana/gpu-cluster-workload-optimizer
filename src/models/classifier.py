@@ -23,6 +23,7 @@ def train_xgboost(X_train, y_train, params: dict) -> XGBClassifier:
         scale_pos_weight=params.get("scale_pos_weight", 1),
         eval_metric="logloss",
         random_state=42,
+        n_jobs=-1,
     )
     model.fit(X_train, y_train)
     return model
@@ -37,6 +38,7 @@ def train_random_forest(X_train, y_train, params: dict) -> RandomForestClassifie
         min_samples_leaf=params.get("min_samples_leaf", 1),
         class_weight=params.get("class_weight", "balanced"),
         random_state=42,
+        n_jobs=-1,
     )
     model.fit(X_train, y_train)
     return model
@@ -97,6 +99,7 @@ def _create_xgboost_objective(X_train, y_train, config: dict):
             **params,
             eval_metric="logloss",
             random_state=42,
+            n_jobs=-1,
         )
         cv = StratifiedKFold(n_splits=cv_folds, shuffle=True, random_state=42)
         scores = cross_val_score(model, X_train, y_train, cv=cv, scoring="roc_auc")
@@ -146,6 +149,7 @@ def _create_rf_objective(X_train, y_train, config: dict):
             **params,
             class_weight="balanced",
             random_state=42,
+            n_jobs=-1,
         )
         cv = StratifiedKFold(n_splits=cv_folds, shuffle=True, random_state=42)
         scores = cross_val_score(model, X_train, y_train, cv=cv, scoring="roc_auc")
