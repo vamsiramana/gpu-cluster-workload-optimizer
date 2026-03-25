@@ -79,6 +79,9 @@ features:
     - gpu_mem_usage_ratio
     - avg_read_io
     - avg_write_io
+    - cpu_gap
+    - gpu_gap
+    - log_duration
 
   clustering:
     columns:
@@ -120,6 +123,8 @@ clustering:
     contamination: 0.05
     n_estimators: 200
     random_state: 42
+    missing_strategy: "median"
+    contamination_sweep: [0.01, 0.03, 0.05, 0.10]
 
 classification:
   n_trials: 20                          
