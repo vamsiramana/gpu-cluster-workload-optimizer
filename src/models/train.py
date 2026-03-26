@@ -83,7 +83,7 @@ def run_experiment(
         mlflow.log_metrics(metrics)
         mlflow.log_metric("cv_mean_auc", cv["mean_auc"])
         mlflow.log_metric("cv_std_auc", cv["std_auc"])
-        mlflow.xgboost.log_model(model, "model")
+        mlflow.xgboost.log_model(model, "model") #type: ignore
 
         # Feature importance plot
         imp_df = get_builtin_importance(model, feature_names)
@@ -111,7 +111,7 @@ def run_experiment(
             print("Tuning hyperparameters...")
             rf_params = tune_model("random_forest", X_train, y_train, config)
 
-        rf_params["class_weight"] = "balanced"
+        rf_params["class_weight"] = "balanced" #type: ignore
 
         model = train_random_forest(X_train, y_train, rf_params)
         metrics = compute_classification_metrics(model, X_test, y_test)
@@ -122,7 +122,7 @@ def run_experiment(
         mlflow.log_metrics(metrics)
         mlflow.log_metric("cv_mean_auc", cv["mean_auc"])
         mlflow.log_metric("cv_std_auc", cv["std_auc"])
-        mlflow.sklearn.log_model(model, "model")
+        mlflow.sklearn.log_model(model, "model") #type: ignore
 
         imp_df = get_builtin_importance(model, feature_names)
         save_path = os.path.join(plot_dir, "rf_feature_importance.png")

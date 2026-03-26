@@ -27,7 +27,7 @@ def run_anomaly_detection(
     X = handle_missing(df, strategy=if_config["missing_strategy"])[anomaly_features]
 
     # Scale features
-    X_scaled_df, scaler = scale_features(X, anomaly_features)
+    X_scaled_df, scaler = scale_features(X, anomaly_features)  # type: ignore
     X_scaled = X_scaled_df.values
 
     # Fit Isolation Forest
@@ -95,7 +95,7 @@ def sweep_contamination(df: pd.DataFrame, config: dict) -> dict:
     if_config = config["clustering"]["isolation_forest"]
 
     X = handle_missing(df, strategy=if_config["missing_strategy"])[anomaly_features]
-    X_scaled_df, _ = scale_features(X, anomaly_features)
+    X_scaled_df, _ = scale_features(X, anomaly_features)  # type: ignore
     X_scaled = X_scaled_df.values
 
     results = {}

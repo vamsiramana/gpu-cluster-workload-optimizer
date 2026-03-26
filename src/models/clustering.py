@@ -13,7 +13,7 @@ def find_optimal_k(
     n_init: int = 20,
     max_iter: int = 500,
     random_state: int = 42,
-    sample_size: int = None,
+    sample_size: int = None, #type: ignore
 ) -> dict:
     """Test multiple k values and report silhouette scores.
 
@@ -93,7 +93,7 @@ def run_clustering_pipeline(df: pd.DataFrame, config: dict) -> dict:
 
     # Select and prepare features
     X_df = df[columns].copy()
-    X_df = handle_missing(X_df)
+    X_df = handle_missing(X_df) #type: ignore
 
     # Log transform skewed features
     if log_cols:

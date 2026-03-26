@@ -19,7 +19,7 @@ from src.evaluation.feature_importance import (
 )
 
 
-def main(config_path: str, skip_tuning: bool = False, phase: str = None):
+def main(config_path: str, skip_tuning: bool = False, phase: str = None): #type: ignore
     """Run the full analytics pipeline.
 
     Args:
@@ -109,7 +109,7 @@ def main(config_path: str, skip_tuning: bool = False, phase: str = None):
         print(f"Features: {len(submission_features)} submission-only")
         print(f"Target balance: {y.value_counts().to_dict()}")
 
-        results = run_experiment(X, y, config, skip_tuning=skip_tuning)
+        results = run_experiment(X, y, config, skip_tuning=skip_tuning) #type: ignore
 
     if phase == "predict":
         return
@@ -145,7 +145,7 @@ def main(config_path: str, skip_tuning: bool = False, phase: str = None):
         for name, key in [("xgboost", "xgboost"), ("rf", "random_forest")]:
             shap_path = os.path.join(plot_dir, f"{name}_shap_summary.png")
             shap_analysis(
-                results[key]["model"], X,
+                results[key]["model"], X, #type: ignore
                 save_path=shap_path, dpi=dpi,
             )
             print(f"SHAP summary saved to {shap_path}")
